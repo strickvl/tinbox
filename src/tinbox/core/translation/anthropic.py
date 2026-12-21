@@ -29,6 +29,8 @@ from tinbox.core.translation.interface import (
     TranslationError,
     TranslationRequest,
     TranslationResponse,
+    TranslationWithGlossaryResponse,
+    TranslationWithoutGlossaryResponse,
 )
 from tinbox.core.types import ModelType
 from tinbox.utils.logging import get_logger
@@ -59,12 +61,16 @@ _THINKING_BUDGETS: dict[str, int] = {
     "high": 8192,
 }
 
-_ADAPTIVE_MODELS = {
-    "claude-sonnet-5-5",
-    "claude-opus-5-5",
-    "claude-haiku-5-5",
-    "claude-fable-5-1",
-}
+# Older Claude models that take a thinking budget. Every other Claude model gets
+# adaptive thinking, so a new release works without a change here: models from
+# Opus 4.7 on reject budgets with a 400.
+_BUDGET_THINKING_MODELS = (
+    "claude-3",
+    "claude-haiku-4",
+    "claude-sonnet-4",
+    "claude-opus-4-5",
+    "claude-opus-4-6",
+)
 
 
 def _check_anthropic_installed() -> type[AnthropicClient]:
@@ -78,6 +84,28 @@ def _check_anthropic_installed() -> type[AnthropicClient]:
 
 
 completion_with_retry = build_retry_decorator(RateLimitError, logger)
+
+
+def _uses_adaptive_thinking(model_name: str) -> bool:
+    """Return whether a model takes adaptive thinking and an effort level."""
+    return model_name.startswith("claude-") and not model_name.startswith(
+        _BUDGET_THINKING_MODELS
+    )
+
+
+def _output_format(request: TranslationRequest) -> dict:
+    """Build the JSON schema that the API holds the reply to."""
+    # Imported here because the anthropic extra is optional
+    from anthropic import transform_schema
+
+    # create() with this schema returns truncated or invalid replies, unlike
+    # parse(), which raises before their billed usage has been priced
+    response_model = (
+        TranslationWithGlossaryResponse
+        if request.glossary
+        else TranslationWithoutGlossaryResponse
+    )
+    return {"type": "json_schema", "schema": transform_schema(response_model)}
 
 
 def _thinking_config(
@@ -193,6 +221,7 @@ class AnthropicTranslator(ModelInterface):
         client = self._get_client()
         model_name = get_model_name(request)
 
+        output_config: dict = {"format": _output_format(request)}
         kwargs: dict = {
             "model": model_name,
             "system": build_system_instruction(request),
@@ -203,15 +232,16 @@ class AnthropicTranslator(ModelInterface):
                 }
             ],
             "max_tokens": self.max_tokens,
+            "output_config": output_config,
         }
 
-        if model_name in _ADAPTIVE_MODELS:
+        if _uses_adaptive_thinking(model_name):
             kwargs["thinking"] = {"type": "adaptive"}
-            kwargs["output_config"] = {
-                "effort": "low"
+            output_config["effort"] = (
+                "low"
                 if request.reasoning_effort == "minimal"
                 else request.reasoning_effort
-            }
+            )
         else:
             # API version 2026-10-21 (anthropic>=2) rejects `temperature`, so
             # every request samples at the default of 1.0.
