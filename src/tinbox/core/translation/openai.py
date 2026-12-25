@@ -201,7 +201,8 @@ class OpenAITranslator(ModelInterface):
         if request.translation_protocol == TranslationProtocol.TRANSLATEGEMMA:
             prompt = build_translategemma_prompt(request, clean_content)
             try:
-                return await client.completions.create(
+                # Ollama's TranslateGemma path uses the raw /v1/completions endpoint.
+                return await client.completions.create(  # ty: ignore[deprecated]
                     model=get_model_name(request),
                     prompt=prompt,
                     temperature=self.temperature,
