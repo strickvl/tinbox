@@ -65,7 +65,7 @@ The default `minimal` setting maps to the supported minimum for the current mode
 | --- | --- |
 | GPT-6.1 Sol and GPT-6 Astra | `low` reasoning effort |
 | GPT-6 Sol and GPT-6 Luna | `none` reasoning effort |
-| Claude Sonnet, Opus, and Haiku 5.5; Fable 5.1 | Adaptive thinking with `low` effort |
+| Claude Opus 4.7 and later, Sonnet 5 and later, Haiku 5.5, and Fable | Adaptive thinking with `low` effort |
 | Other chat models | No explicit reasoning or thinking parameter |
 
 For those GPT-6 and Claude models, `low`, `medium`, and `high` map to the corresponding provider effort. Other OpenAI-compatible models receive `reasoning_effort`; other Anthropic models receive thinking budgets of 1,024, 4,096, and 8,192 tokens. Model support varies. Higher effort can increase time and cost. The default chat output budget is 16,384 tokens per request, including reasoning tokens where the provider counts them toward that limit.

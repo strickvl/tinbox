@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix `--reasoning-effort` above `minimal` for Claude models outside a fixed list, such as `claude-opus-5-6`, `claude-sonnet-5-6`, and `claude-fable-5-2`. Tinbox sent them a thinking budget, which Anthropic rejects with a 400. Every Claude model from Opus 4.7 on now gets adaptive thinking, so `minimal` means `low` effort for them instead of the model's own default.
+- Send Claude a JSON schema with each request so the API holds the reply to it. Previously only the prompt asked for JSON, and a reply wrapped in a code fence was rejected after it was billed.
+
 ## 0.7.0 (2026-11-01)
 
 - Add `--pages` to `translate` for PDFs, such as `--pages 1-3,7`. Only the selected pages are converted, sent and priced in the estimate, always in document order. Failure markers, the failed-page list, and the new `pages` key in JSON `metadata` use the PDF's own page numbers. A checkpoint resumes only with the same selection. A page past the end of the PDF, a malformed range, or `--pages` on a non-PDF file stops the run before the estimate.
