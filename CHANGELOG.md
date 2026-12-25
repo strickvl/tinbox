@@ -1,9 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-12-25)
 
 - Fix `--reasoning-effort` above `minimal` for Claude models outside a fixed list, such as `claude-opus-5-6`, `claude-sonnet-5-6`, and `claude-fable-5-2`. Tinbox sent them a thinking budget, which Anthropic rejects with a 400. Every Claude model from Opus 4.7 on now gets adaptive thinking, so `minimal` means `low` effort for them instead of the model's own default.
 - Send Claude a JSON schema with each request so the API holds the reply to it. Previously only the prompt asked for JSON, and a reply wrapped in a code fence was rejected after it was billed.
+- Stop sending `temperature` to Claude models so Tinbox works with `anthropic>=2` (API version `2026-10-21` rejects `temperature` with a 400). Older models such as `claude-sonnet-4-6` now sample at the default of 1.0 instead of 0.3.
+- Read Gemini error messages from list-shaped response bodies so `openai>=3.42` still recognises account-limit errors (`limit: 0`, spending caps) and includes the provider's message in the raised error instead of retrying ten times.
+- Widen the `genai-prices` version constraint from `<0.3` to `<0.5` so installations pick up newer pricing catalogs.
+
+### Upgrade
+
+```bash
+uv tool upgrade tinbox
+tinbox --version
+```
+
+When changing extras or Python versions, or replacing a GitHub installation, use `uv tool install --force --python 3.13 "tinbox[all]>=0.8.0"`.
 
 ## 0.7.0 (2026-11-01)
 
