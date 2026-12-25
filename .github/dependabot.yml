@@ -5,8 +5,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-      day: "monday"
-      time: "09:00"
+      day: "tuesday"
+      time: "05:00"
       timezone: "Europe/Amsterdam"
     cooldown:
       default-days: 7
@@ -19,8 +19,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-      day: "monday"
-      time: "09:00"
+      day: "tuesday"
+      time: "05:00"
       timezone: "Europe/Amsterdam"
     cooldown:
       default-days: 7
